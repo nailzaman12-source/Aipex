@@ -1,196 +1,887 @@
-<!doctype html>
-<html lang="ur" dir="rtl">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIPEX v4.1 — AI Business & Paper Trading</title>
-<style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#2a3a53;--text:#edf4ff;--muted:#a5b4ca;--green:#43d6a0;--red:#ff737d;--gold:#f5c45e;--blue:#76b7ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#08101d,#0d1a2b 60%,#10172a);color:var(--text);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu",Arial,sans-serif;line-height:1.55}
-header{padding:22px 16px 18px;border-bottom:1px solid var(--line);background:#0b1423d9;position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}
-.wrap{max-width:1180px;margin:auto;padding:0 14px}.brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#58e3b1,#5a9cff);color:#07111f;font-weight:900;font-size:19px}.brand h1{font-size:22px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.pill{display:inline-flex;border:1px solid var(--line);padding:4px 9px;border-radius:999px;color:var(--muted);font-size:12px;gap:5px;align-items:center}
-.notice{margin:16px 0;background:#332b19;border:1px solid #68572e;color:#ffe4a1;padding:12px 14px;border-radius:12px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin:14px 0}.card{grid-column:span 12;background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.half{grid-column:span 6}.third{grid-column:span 4}.quarter{grid-column:span 3}
-h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px}.metric .label{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:20px;margin-top:4px;direction:ltr;text-align:right}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-button,select,input{background:#0b1525;color:var(--text);border:1px solid #344762;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px}button{cursor:pointer;font-weight:700}button.primary{background:linear-gradient(120deg,#54d9a6,#6daaff);border:0;color:#061323}button:disabled{opacity:.45;cursor:not-allowed}.check{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted)}.check input{width:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:9px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}td{overflow-wrap:anywhere}.tag{padding:3px 7px;border-radius:7px;font-size:11px;display:inline-block;background:#25354d}.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--gold)}.bar{height:8px;background:#26364c;border-radius:99px;overflow:hidden;margin-top:6px}.bar span{height:100%;display:block;background:linear-gradient(90deg,#4ed8a2,#77b7ff)}
-#chart{width:100%;height:210px;display:block;background:#0c1727;border:1px solid var(--line);border-radius:12px}
-.log{max-height:230px;overflow:auto}.empty{color:var(--muted);padding:16px;text-align:center}.small{font-size:12px}.footer{color:var(--muted);font-size:12px;padding:10px 0 30px}.status{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:5px}.status.ok{background:var(--green)}.status.bad{background:var(--red)}
-@media(max-width:760px){.half,.third,.quarter{grid-column:span 12}.metrics{grid-template-columns:repeat(2,1fr)}header{position:static}.brand h1{font-size:19px}table{font-size:12px}th,td{padding:8px 4px}}
-</style></head>
-<body>
-<header><div class="wrap brand"><div class="logo">AI</div><div><h1>AIPEX v4.1</h1><p>AI Intelligence Performance Exchange · AI Business + Paper Trading</p></div><div style="margin-right:auto"><span class="pill">● بینک کے بغیر</span></div></div></header>
-<main class="wrap">
-<div class="notice"><b>اہم وضاحت:</b> یہ ریسرچ/پیپر ٹریڈنگ پروٹوٹائپ ہے، مالی مشورہ نہیں۔ اس ورژن میں حقیقی LLM ماڈلز کی API منسلک نہیں؛ “AI ٹیمیں” واضح طور پر تجرباتی، اصولی (rule-based) حکمتِ عملیاں ہیں۔ کوئی حقیقی رقم یا آرڈر استعمال نہیں ہوتا۔</div>
-<section class="grid">
-<div class="card"><div class="row" style="justify-content:space-between"><h2>کنٹرول پینل</h2><span class="pill"><span class="status" id="apiDot"></span><span id="apiStatus">مارکیٹ ڈیٹا چیک نہیں ہوا</span></span></div>
-<div class="controls">
-<select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option></select>
-<select id="interval"><option value="1m">1 منٹ</option><option value="5m" selected>5 منٹ</option><option value="15m">15 منٹ</option><option value="1h">1 گھنٹہ</option></select>
-<button class="primary" id="refresh">مارکیٹ ڈیٹا لوڈ کریں</button><button id="evaluate">ماڈلز کا جائزہ لیں</button><button id="paper">ایک پیپر ٹریڈ چلائیں</button>
-</div>
-<div class="row"><label class="check"><input id="auto" type="checkbox"> ہر 60 سیکنڈ بعد تازہ ڈیٹا</label><label class="check"><input id="safe" type="checkbox" checked> صرف مضبوط اکثریتی سگنل پر ٹریڈ</label><label class="check"><input id="persist" type="checkbox" checked> نتائج اسی ڈیوائس پر محفوظ کریں</label><button id="reset" style="margin-right:auto">پیپر اکاؤنٹ ری سیٹ</button></div>
-<p class="muted small" id="updated">ڈیٹا لوڈ کرنے کے لیے بٹن دبائیں۔ انٹرنیٹ دستیاب ہونا ضروری ہے۔</p>
-</div>
-<div class="card"><h2>پیپر اکاؤنٹ</h2><div class="metrics">
-<div class="metric"><div class="label">ابتدائی بیلنس</div><strong id="initial">$1,000.00</strong></div>
-<div class="metric"><div class="label">موجودہ ایکویٹی</div><strong id="equity">$1,000.00</strong></div>
-<div class="metric"><div class="label">کل نفع / نقصان</div><strong id="pnl">$0.00</strong></div>
-<div class="metric"><div class="label">مکمل ٹریڈز</div><strong id="trades">0</strong></div>
-</div></div>
-<div class="card half"><div class="row" style="justify-content:space-between"><h2>مارکیٹ چارٹ</h2><span class="pill" id="price">قیمت: —</span></div><canvas id="chart" width="900" height="300"></canvas><p class="muted small">چارٹ عوامی مارکیٹ candles سے بنتا ہے؛ API دستیاب نہ ہو تو چارٹ اپ ڈیٹ نہیں ہوگا۔</p></div>
-<div class="card half"><h2>موجودہ سگنل</h2><div class="metrics" style="grid-template-columns:repeat(2,1fr)">
-<div class="metric"><div class="label">ماڈلز کی اکثریت</div><strong id="consensus" style="font-size:17px">—</strong></div><div class="metric"><div class="label">اعتماد کا اندازہ</div><strong id="confidence">—</strong></div>
-<div class="metric"><div class="label">رسک فی ٹریڈ</div><strong>1%</strong></div><div class="metric"><div class="label">زیادہ سے زیادہ پوزیشن</div><strong>10%</strong></div></div><p class="muted" id="signalNote">پہلے مارکیٹ ڈیٹا لوڈ کریں، پھر ماڈلز کا جائزہ لیں۔</p></div>
-<div class="card"><h2>ماڈلز / حکمتِ عملیوں کی کارکردگی</h2><p class="muted">ہر ماڈل کے سگنل کو محفوظ شدہ آخری فیصلوں اور اگلے دستیاب candle کے نتیجے سے جانچا جائے گا۔ ابتدائی اسکور محض عارضی اندازہ ہے؛ کم نمونے قابلِ اعتماد برتری ثابت نہیں کرتے۔</p>
-<div style="overflow-x:auto"><table><thead><tr><th>حکمتِ عملی</th><th>موجودہ رائے</th><th>اسکور</th><th>درست فیصلے</th><th>نمونے</th><th>کارروائی</th></tr></thead><tbody id="models"></tbody></table></div></div>
-<div class="card half"><h2>ٹریڈ ریکارڈ</h2><div class="log" id="tradeLog"><div class="empty">ابھی کوئی پیپر ٹریڈ نہیں ہوئی۔</div></div></div>
-<div class="card half"><h2>تجربات اور نتیجہ</h2><div id="experiment" class="muted">ڈیٹا اور ماڈلز چلانے کے بعد خلاصہ یہاں آئے گا۔</div><div class="row" style="margin-top:12px"><button id="export">CSV رپورٹ برآمد کریں</button><button id="downloadState">ریکارڈ JSON محفوظ کریں</button></div></div>
-</section>
-
-<div class="card">
-  <div class="row" style="justify-content:space-between;align-items:center">
-    <h2>AIPEX Business Center</h2><span class="pill">کاروباری ماڈل · ابتدائی منصوبہ</span>
-  </div>
-  <p class="muted">AIPEX کی آمدنی صارفین کو مفید AI تجزیاتی ٹولز فراہم کرنے، شفاف نتائج دکھانے اور اداروں کو خدمات دینے سے حاصل کرنے کا منصوبہ ہے۔ یہ قیمتیں صرف مجوزہ نمونے ہیں؛ ادائیگی ابھی منسلک نہیں۔</p>
-  <div class="grid" style="margin-bottom:0">
-    <div class="card third">
-      <h3>Free Research</h3><div style="font-size:24px;font-weight:800">مفت</div>
-      <p class="muted">بنیادی مارکیٹ ڈیٹا، محدود پیپر ٹریڈنگ، بنیادی ماڈل اسکورنگ۔</p>
-      <span class="tag">صارفین کی شروعات</span>
-    </div>
-    <div class="card third" style="border-color:#4b9c91">
-      <h3>Premium</h3><div style="font-size:24px;font-weight:800">قیمت زیرِ فیصلہ</div>
-      <p class="muted">تفصیلی کارکردگی رپورٹس، زیادہ تاریخی تجزیہ، محفوظ شدہ تجربات اور ایڈوانس ڈیش بورڈ۔</p>
-      <span class="tag">ماہانہ سبسکرپشن</span>
-    </div>
-    <div class="card third">
-      <h3>Professional / API</h3><div style="font-size:24px;font-weight:800">حسبِ استعمال</div>
-      <p class="muted">تحقیقی ٹیموں، اداروں اور ڈویلپرز کے لیے رپورٹس اور API رسائی۔</p>
-      <span class="tag">B2B سروس</span>
-    </div>
-  </div>
-  <div class="notice" style="margin-bottom:0">
-    <b>اہم:</b> اس ورژن میں Stripe/PayPal یا کسی ادائیگی گیٹ وے، حقیقی صارف اکاؤنٹس، سرور، یا Premium activation کو فعال نہیں کیا گیا۔ حقیقی سبسکرپشن شروع کرنے سے پہلے محفوظ backend، قیمتوں، شرائط اور ادائیگی فراہم کنندہ کی دستیابی کی تصدیق ضروری ہے۔
-  </div>
-</div>
-
-
-<div class="card" id="revenueLab">
-  <div class="row" style="justify-content:space-between">
-    <h2>Business Revenue Simulator</h2><span class="pill">صرف منصوبہ بندی · حقیقی آمدنی نہیں</span>
-  </div>
-  <p class="muted">اپنے اندازے درج کریں۔ یہ کیلکولیٹر صرف ممکنہ مجموعی ماہانہ آمدنی کا حساب لگاتا ہے؛ یہ صارفین، فروخت یا منافع کی ضمانت نہیں۔ اخراجات، ٹیکس، ادائیگی فیس اور churn اس سادہ تخمینے میں شامل نہیں۔</p>
-  <div class="grid" style="margin-bottom:0">
-    <div class="card third">
-      <label class="muted" for="freeUsers">Free صارفین</label>
-      <input id="freeUsers" type="number" min="0" max="10000000" value="500" style="width:100%">
-      <label class="muted" for="paidUsers" style="display:block;margin-top:8px">Premium صارفین</label>
-      <input id="paidUsers" type="number" min="0" max="1000000" value="25" style="width:100%">
-    </div>
-    <div class="card third">
-      <label class="muted" for="premiumPrice">Premium ماہانہ قیمت (USD)</label>
-      <input id="premiumPrice" type="number" min="0" max="100000" step="0.5" value="5" style="width:100%">
-      <label class="muted" for="proUsers" style="display:block;margin-top:8px">Professional/API صارفین</label>
-      <input id="proUsers" type="number" min="0" max="100000" value="3" style="width:100%">
-    </div>
-    <div class="card third">
-      <label class="muted" for="proPrice">Professional ماہانہ قیمت (USD)</label>
-      <input id="proPrice" type="number" min="0" max="100000" step="1" value="20" style="width:100%">
-      <button class="primary" id="calcRevenue" style="width:100%;margin-top:12px">آمدنی کا تخمینہ لگائیں</button>
-    </div>
-  </div>
-  <div class="metrics" style="margin-top:12px">
-    <div class="metric"><div class="label">Premium آمدنی / ماہ</div><strong id="premiumRevenue">$125.00</strong></div>
-    <div class="metric"><div class="label">Professional آمدنی / ماہ</div><strong id="proRevenue">$60.00</strong></div>
-    <div class="metric"><div class="label">کل مجموعی آمدنی / ماہ</div><strong id="grossRevenue">$185.00</strong></div>
-    <div class="metric"><div class="label">سالانہ مجموعی رفتار</div><strong id="annualRevenue">$2,220.00</strong></div>
-  </div>
-  <p class="muted small" id="revenueNote">نمونہ مفروضوں پر مبنی تخمینہ؛ حقیقی صارفین یا آمدنی کی رپورٹ نہیں۔</p>
-</div>
-
-<div class="card">
-  <h2>AI Model Integration Lab</h2>
-  <p class="muted">موجودہ تین حکمتِ عملیاں تجرباتی rule-based ماڈلز ہیں، حقیقی LLM خدمات نہیں۔ یہاں انضمام کی منصوبہ بندی اور تصدیق الگ رکھی گئی ہے۔</p>
-  <div style="overflow-x:auto">
-    <table>
-      <thead><tr><th>ماڈیول</th><th>حالت</th><th>اگلا کام</th></tr></thead>
-      <tbody>
-        <tr><td>Rule-based strategies</td><td><span class="tag up">موجودہ پروٹوٹائپ میں</span></td><td>زیادہ تاریخی ڈیٹا پر جانچ</td></tr>
-        <tr><td>External AI models</td><td><span class="tag warn">ابھی منسلک نہیں</span></td><td>محفوظ backend اور API کنیکٹر</td></tr>
-        <tr><td>Market data</td><td><span class="tag warn">صارف کے نیٹ ورک پر منحصر</span></td><td>ڈیٹا سورس اور ناکامی کی جانچ</td></tr>
-        <tr><td>Premium billing</td><td><span class="tag warn">ابھی فعال نہیں</span></td><td>قانونی/ادائیگی تیاری کے بعد integration</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="card">
-  <h2>ترقی کا روڈ میپ</h2>
-  <div class="grid" style="margin-bottom:0">
-    <div class="card third"><h3>مرحلہ 1 — قابلِ اعتماد بنیاد</h3><p class="muted">مارکیٹ ڈیٹا، محفوظ پیپر ٹریڈنگ، ریکارڈ اور CSV/JSON برآمد کی جانچ۔</p></div>
-    <div class="card third"><h3>مرحلہ 2 — حقیقی AI</h3><p class="muted">سرور کے ذریعے AI ماڈلز، یکساں ٹیسٹ اور منصفانہ scoring۔</p></div>
-    <div class="card third"><h3>مرحلہ 3 — کاروبار</h3><p class="muted">لاگ اِن، Premium منصوبے، ادائیگی، صارف سپورٹ اور ادارہ جاتی API۔</p></div>
-  </div>
-</div>
-
-<div class="footer"><b>Project Owner:</b> Noor Zaman — Independent Researcher, Chenab Nagar, Pakistan.<br>AIPEX v4.1 · صرف تعلیمی تجربہ · کرپٹو انتہائی خطرناک اور اتار چڑھاؤ والی مارکیٹ ہے۔ اس پروٹوٹائپ میں حقیقی AI API، حقیقی آرڈر، یا منافع کی ضمانت شامل نہیں۔ حقیقی AI ماڈلز شامل کرنے کے لیے الگ محفوظ سرور، API keys اور اخراجات/شرائط کی جانچ درکار ہوگی۔</div>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const state={candles:[],price:null,models:[],trades:[],initial:1000,cash:1000,units:0,fee:.001,closed:0,correct:0,lastEvaluated:null,pending:[],notes:[],history:[]};
-const strategies=[
-{id:'trend',name:'Trend Follow',label:'رجحان',desc:'EMA 5 بمقابلہ EMA 13'},
-{id:'momentum',name:'Momentum',label:'رفتار',desc:'آخری چند candles کی سمت'},
-{id:'revert',name:'Mean Reversion',label:'واپسی',desc:'قیمت بمقابلہ مختصر اوسط'}
-];
-function fmt(n,d=2){return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function loadSaved(){if(!$('persist').checked)return;try{const s=JSON.parse(localStorage.getItem('aipex41')||'null');if(s){state.trades=s.trades||[];state.cash=Number(s.cash??1000);state.units=Number(s.units||0);state.initial=Number(s.initial||1000);state.closed=Number(s.closed||0);state.correct=Number(s.correct||0);state.history=s.history||[];state.pending=s.pending||[];state.notes=s.notes||[]}}catch(e){}}
-function save(){if(!$('persist').checked)return;try{localStorage.setItem('aipex41',JSON.stringify({trades:state.trades,cash:state.cash,units:state.units,initial:state.initial,closed:state.closed,correct:state.correct,history:state.history,pending:state.pending,notes:state.notes}))}catch(e){}}
-async function fetchData(){const symbol=$('symbol').value,interval=$('interval').value;$('refresh').disabled=true;$('apiStatus').textContent='ڈیٹا لوڈ ہو رہا ہے…';$('apiDot').className='status';
-try{let r=null,lastErr=null;for(const base of ['https://data-api.binance.vision','https://api.binance.com','https://api-gcp.binance.com','https://api1.binance.com','https://api2.binance.com','https://api3.binance.com','https://api4.binance.com']){try{r=await fetch(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=100`);if(r.ok)break;lastErr=Error('HTTP '+r.status+' from '+base);r=null}catch(err){lastErr=err;r=null}}if(!r)throw lastErr||Error('تمام API راستے ناکام ہوئے');const a=await r.json();if(!Array.isArray(a)||!a.length)throw Error('خالی ڈیٹا');state.candles=a.map(x=>({time:x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));state.price=state.candles.at(-1).close;settlePending();$('apiStatus').textContent='عوامی ڈیٹا دستیاب';$('apiDot').className='status ok';$('price').textContent='قیمت: $'+fmt(state.price);$('updated').textContent='آخری اپ ڈیٹ: '+new Date().toLocaleString();drawChart();evaluateModels(false);render();}catch(e){$('apiStatus').textContent='ڈیٹا دستیاب نہیں';$('apiDot').className='status bad';$('updated').textContent='API خرابی: '+e.message+' — ممکن ہے نیٹ ورک ان endpoints تک رسائی روک رہا ہو؛ Chrome/دوسرا انٹرنیٹ آزما کر دوبارہ کوشش کریں۔'}finally{$('refresh').disabled=false}}
-function ema(values,period){let k=2/(period+1),v=values[0];for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
-function getPredictions(){const c=state.candles;if(c.length<20)return strategies.map(s=>({...s,pred:'WAIT',score:50,accuracy:null,n:0,reason:'مزید candles درکار'}));
-const closes=c.slice(0,-1).map(x=>x.close);const short=ema(closes.slice(-24),5),long=ema(closes.slice(-40),13),last=closes.at(-1),prev=closes.at(-5),avg=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
-const raw=[
-{...strategies[0],pred:short>long*1.0005?'BUY':short<long*.9995?'SELL':'WAIT',reason:'EMA 5/13 رجحان'},
-{...strategies[1],pred:last>prev*1.001?'BUY':last<prev*.999?'SELL':'WAIT',reason:'5 candles کی قیمت کی رفتار'},
-{...strategies[2],pred:last<avg*.997?'BUY':last>avg*1.003?'SELL':'WAIT',reason:'20 candles کی اوسط سے انحراف'}
-];
-return raw.map(m=>{const hist=state.history.filter(h=>h.id===m.id);const n=hist.length,correct=hist.filter(h=>h.correct).length;return {...m,n,accuracy:n?correct/n:null,score:n?Math.round((correct+2)/(n+4)*100):50}})}
-function settlePending(){if(!state.candles.length||!state.pending.length)return;const latest=state.candles.at(-1);const remaining=[];for(const p of state.pending){if(latest.time<=p.time){remaining.push(p);continue}const move=(latest.close-p.close)/p.close;for(const m of p.models){const threshold=.00025;let correct=m.pred==='WAIT'?Math.abs(move)<=threshold:m.pred==='BUY'?move>0:move<0;state.history.push({id:m.id,correct,move,pred:m.pred,time:latest.time,symbol:p.symbol})}}state.pending=remaining.slice(-20);save()}
-function evaluateModels(log=true){state.models=getPredictions();const votes={BUY:0,SELL:0,WAIT:0};state.models.forEach(m=>votes[m.pred]++);let winner=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];let conf=Math.round(winner[1]/state.models.length*100);$('consensus').textContent=winner[0]==='BUY'?'خرید (فرضی)':winner[0]==='SELL'?'فروخت (فرضی)':'انتظار';$('confidence').textContent=conf+'%';$('signalNote').textContent=`${winner[1]} از ${state.models.length} حکمتِ عملیاں ${winner[0]} کہہ رہی ہیں۔ یہ حقیقی AI ماڈلز نہیں اور یہ اتفاق منافع کی ضمانت نہیں۔`;if(log)state.notes.unshift({time:new Date().toISOString(),symbol:$('symbol').value,consensus:winner[0],confidence:conf,models:state.models.map(m=>({id:m.id,pred:m.pred,score:m.score}))});const last=state.candles.at(-1);if(last&&!state.pending.some(p=>p.time===last.time&&p.symbol===$('symbol').value)){state.pending.push({time:last.time,close:last.close,symbol:$('symbol').value,models:state.models.map(m=>({id:m.id,pred:m.pred}))});state.pending=state.pending.slice(-20)}renderModels();renderExperiment();save();return {winner:winner[0],conf}}
-function renderModels(){$('models').innerHTML=state.models.map(m=>`<tr><td><b>${m.name}</b><br><span class="muted">${m.desc}</span></td><td><span class="tag ${m.pred==='BUY'?'up':m.pred==='SELL'?'down':'warn'}">${m.pred}</span></td><td>${m.score}%<div class="bar"><span style="width:${m.score}%"></span></div></td><td>${m.accuracy===null?'—':Math.round(m.accuracy*100)+'%'}</td><td>${m.n}</td><td><button data-model="${m.id}" class="detail">تفصیل</button></td></tr>`).join('');document.querySelectorAll('.detail').forEach(b=>b.onclick=()=>{const m=state.models.find(x=>x.id===b.dataset.model);alert(m.name+'\\n'+m.reason+'\\nسگنل: '+m.pred+'\\nتاریخی نمونے: '+m.n+'\\nاسکور: '+m.score+'%')})}
-function paperTrade(){if(!state.price){alert('پہلے مارکیٹ ڈیٹا لوڈ کریں۔');return}const e=evaluateModels(false);const chosen=state.models.filter(m=>m.pred===e.winner);if(e.winner==='WAIT'||($('safe').checked&&(chosen.length<2||e.conf<66))){alert('محفوظ فلٹر کے مطابق ابھی ٹریڈ نہیں: مضبوط اکثریت درکار ہے۔');return}
-const price=state.price,side=e.winner;let action='WAIT',qty=0,fee=0;
-if(side==='BUY'&&state.units===0){const spend=Math.min(state.cash*.10,state.cash);if(spend<5){alert('پیپر کیش کم ہے۔ ری سیٹ کریں۔');return}qty=(spend*(1-state.fee))/price;fee=spend*state.fee;state.cash-=spend;state.units+=qty;action='BUY'}
-else if(side==='SELL'&&state.units>0){qty=state.units;const gross=qty*price;fee=gross*state.fee;state.cash+=gross-fee;state.units=0;action='SELL'}
-else {alert('سگنل موجود ہے مگر موجودہ پیپر پوزیشن کے مطابق کوئی آرڈر نہیں بنا۔');return}
-state.trades.unshift({time:new Date().toISOString(),symbol:$('symbol').value,action,price,qty,fee,consensus:side,conf:e.conf,cash:state.cash,units:state.units});save();render();renderExperiment()}
-function render(){const equity=state.cash+state.units*(state.price||0),pnl=equity-state.initial;$('equity').textContent='$'+fmt(equity);$('pnl').textContent=(pnl>=0?'+':'')+'$'+fmt(pnl);$('pnl').className=pnl>=0?'up':'down';$('trades').textContent=state.trades.length;$('tradeLog').innerHTML=state.trades.length?'<table><thead><tr><th>وقت</th><th>عمل</th><th>قیمت</th><th>مقدار</th><th>فیس</th></tr></thead><tbody>'+state.trades.slice(0,80).map(t=>`<tr><td>${new Date(t.time).toLocaleString()}</td><td class="${t.action==='BUY'?'up':'down'}">${t.action}</td><td>$${fmt(t.price)}</td><td>${fmt(t.qty,6)}</td><td>$${fmt(t.fee)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">ابھی کوئی پیپر ٹریڈ نہیں ہوئی۔';renderModels();renderExperiment()}
-function renderExperiment(){const m=state.models||[];if(!m.length)return;const ranked=[...m].sort((a,b)=>b.score-a.score);$('experiment').innerHTML=`<p>اس وقت بہترین ابتدائی اسکور: <b>${ranked[0].name}</b> (${ranked[0].score}%)۔</p><p>یہ اسکور زیادہ تر ابتدائی/چھوٹے نمونوں پر مبنی ہو سکتا ہے؛ اسے مستقبل کی کارکردگی کا ثبوت نہ سمجھیں۔</p><p>ریکارڈ شدہ جائزے: ${state.notes.length} · پیپر ٹریڈز: ${state.trades.length} · موجودہ پوزیشن: ${fmt(state.units,6)} units</p><p class="small">اگلا حقیقی AI مرحلہ API کے ذریعے ہوگا۔ API keys کو اس HTML فائل میں رکھنا محفوظ نہیں؛ اس کے لیے محفوظ backend درکار ہے۔</p>`}
-function drawChart(){const can=$('chart'),ctx=can.getContext('2d'),w=can.width,h=can.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26364b';ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*i/5);ctx.lineTo(w,h*i/5);ctx.stroke()}const c=state.candles.slice(-65);if(!c.length)return;let min=Math.min(...c.map(x=>x.low)),max=Math.max(...c.map(x=>x.high));if(max===min)max=min+1;const x=i=>i*(w-20)/(c.length-1)+10,y=v=>h-15-(v-min)/(max-min)*(h-30);ctx.strokeStyle='#6db5ff';ctx.lineWidth=2;ctx.beginPath();c.forEach((v,i)=>i?ctx.lineTo(x(i),y(v.close)):ctx.moveTo(x(i),y(v.close)));ctx.stroke();ctx.fillStyle='#a5b4ca';ctx.font='13px Arial';ctx.fillText('$'+fmt(max),8,15);ctx.fillText('$'+fmt(min),8,h-5)}
-function reset(){if(!confirm('پیپر اکاؤنٹ اور اس کی ٹریڈ ہسٹری ری سیٹ کریں؟'))return;state.cash=1000;state.units=0;state.initial=1000;state.trades=[];state.history=[];state.pending=[];state.notes=[];state.closed=0;state.correct=0;save();render()}
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-
-function calculateRevenue(){
-  const read=id=>Math.max(0,Math.min(10000000,Number($(id).value)||0));
-  const paid=read('paidUsers'),premium=read('premiumPrice'),pro=read('proUsers'),proPrice=read('proPrice');
-  const a=paid*premium,b=pro*proPrice,total=a+b;
-  $('premiumRevenue').textContent='$'+fmt(a);
-  $('proRevenue').textContent='$'+fmt(b);
-  $('grossRevenue').textContent='$'+fmt(total);
-  $('annualRevenue').textContent='$'+fmt(total*12);
-  $('revenueNote').textContent=`مفروضہ: ${read('freeUsers').toLocaleString()} مفت، ${paid.toLocaleString()} Premium اور ${pro.toLocaleString()} Professional صارفین۔ یہ gross revenue ہے، خالص منافع نہیں۔`;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIPEX - AI Intelligence Performance Exchange</title>
+    <meta name="description" content="Demo: compare sample AI trading models. Practice risk-free. Improve faster.">
+    <style>/* ===== AIPEX Global Styles ===== */
+:root {
+    --primary: #00d4ff;
+    --primary-dark: #00a8cc;
+    --secondary: #7b61ff;
+    --bg-dark: #0a0e17;
+    --bg-card: #111827;
+    --bg-card-hover: #1a2332;
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --border: rgba(255, 255, 255, 0.08);
+    --gradient: linear-gradient(135deg, #00d4ff 0%, #7b61ff 100%);
 }
-$('calcRevenue').onclick=calculateRevenue;
-['freeUsers','paidUsers','premiumPrice','proUsers','proPrice'].forEach(id=>$(id).addEventListener('input',calculateRevenue));
 
-$('refresh').onclick=fetchData;$('evaluate').onclick=()=>{evaluateModels(true);save()};$('paper').onclick=paperTrade;$('reset').onclick=reset;
-$('persist').onchange=()=>{if($('persist').checked)save();else localStorage.removeItem('aipex41')};
-$('export').onclick=()=>{const rows=[['time','symbol','action','price','qty','fee','consensus','confidence'],...state.trades.map(t=>[t.time,t.symbol,t.action,t.price,t.qty,t.fee,t.consensus,t.conf])];download('aipex-v4-1-paper-trades.csv',rows.map(r=>r.join(',')).join('\n'),'text/csv')};
-$('downloadState').onclick=()=>download('aipex-v4-1-report.json',JSON.stringify({trades:state.trades,notes:state.notes,models:state.models,price:state.price,equity:state.cash+state.units*(state.price||0)},null,2),'application/json');
-let timer=null;$('auto').onchange=()=>{if(timer)clearInterval(timer);timer=$('auto').checked?setInterval(fetchData,60000):null;if(timer)fetchData()};
-loadSaved();state.models=getPredictions();render();renderExperiment();
-</script></body></html>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ===== Navigation ===== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.5rem;
+}
+
+.logo-icon {
+    font-size: 1.6rem;
+}
+
+.logo-text {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.btn-nav {
+    background: var(--gradient) !important;
+    color: white !important;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600 !important;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 212, 255, 0.4);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-large {
+    padding: 18px 40px;
+    font-size: 1.1rem;
+}
+
+/* ===== Hero ===== */
+.hero {
+    padding: 140px 0 100px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.hero-container {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    align-items: center;
+}
+
+.badge {
+    display: inline-block;
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--primary);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.hero h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    margin-bottom: 36px;
+    max-width: 540px;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 48px;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 40px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Dashboard Preview */
+.dashboard-preview {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot.red { background: #ff5f57; }
+.dot.yellow { background: #febc2e; }
+.dot.green { background: #28c840; }
+
+.preview-title {
+    margin-left: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.preview-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.preview-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+}
+
+.preview-card-title {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.model-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.model-row:last-child {
+    border-bottom: none;
+}
+
+.model-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.model-score {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.positive { color: var(--success); }
+.negative { color: var(--danger); }
+
+.big-score {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.score-change {
+    font-size: 0.9rem;
+}
+
+/* ===== Features ===== */
+.features {
+    padding: 100px 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.03) 50%, transparent 100%);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-header h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.section-header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(0, 212, 255, 0.3);
+    transform: translateY(-4px);
+}
+
+.feature-icon {
+    font-size: 2rem;
+    margin-bottom: 18px;
+}
+
+.feature-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+/* ===== How It Works ===== */
+.how-it-works {
+    padding: 100px 0;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+}
+
+.step {
+    text-align: center;
+    padding: 20px;
+}
+
+.step-number {
+    font-size: 3rem;
+    font-weight: 800;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+}
+
+.step h3 {
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+}
+
+.step p {
+    color: var(--text-secondary);
+}
+
+/* ===== Models Table ===== */
+.models {
+    padding: 100px 0;
+    background: rgba(0, 212, 255, 0.02);
+}
+
+.models-table-wrapper {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+}
+
+.models-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+}
+
+.models-table th,
+.models-table td {
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.models-table th {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.models-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.models-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.risk {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.risk.low {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+}
+
+.risk.medium {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--warning);
+}
+
+.risk.high {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+}
+
+.table-note {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* ===== CTA ===== */
+.cta {
+    padding: 100px 0;
+    text-align: center;
+    background: linear-gradient(180deg, transparent 0%, rgba(123, 97, 255, 0.08) 100%);
+}
+
+.cta h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+}
+
+.cta p {
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    margin-bottom: 36px;
+}
+
+/* ===== Footer ===== */
+.footer {
+    border-top: 1px solid var(--border);
+    padding-top: 60px;
+}
+
+.footer-container {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 40px;
+}
+
+.footer-brand p {
+    color: var(--text-secondary);
+    margin-top: 8px;
+}
+
+.tagline {
+    font-size: 0.9rem;
+    color: var(--text-muted) !important;
+}
+
+.footer-info {
+    text-align: right;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.footer-info p {
+    margin-bottom: 4px;
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 20px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+    .hero-container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+
+    .features-grid,
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-links {
+        gap: 16px;
+    }
+
+    .nav-links a:not(.btn-nav) {
+        display: none;
+    }
+
+    .footer-container {
+        flex-direction: column;
+        gap: 30px;
+        text-align: center;
+    }
+
+    .footer-info {
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-cta {
+        flex-direction: column;
+    }
+
+    .hero-stats {
+        gap: 24px;
+    }
+}
+</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">AIPEX</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#models">AI Models</a></li>
+                <li><a href="dashboard.html" class="btn-nav">Launch App</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="badge">AI-Powered Trading Intelligence</div>
+                <h1>Compare Sample AI Trading Models.<br>Practice Risk-Free.<br>Improve Faster.</h1>
+                <p class="hero-subtitle">
+                    AIPEX is the platform where traders, students, and researchers measure, compare, 
+                    and learn from multiple AI models side-by-side — using simulated demo data 
+                    and paper trading — without risking real capital.
+                </p>
+                <div class="hero-cta">
+                    <a href="dashboard.html" class="btn btn-primary">Start Paper Trading Free</a>
+                    <a href="#how-it-works" class="btn btn-secondary">See How It Works</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number">5</span>
+                        <span class="stat-label">Sample Models</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Real Money Risk</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">Demo</span>
+                        <span class="stat-label">Simulated Data</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="dashboard-preview">
+                    <div class="preview-header">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                        <span class="preview-title">AIPEX Dashboard</span>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-card">
+                            <div class="preview-card-title">Top Performing Models</div>
+                            <div class="model-row">
+                                <span class="model-name">AlphaTrend AI</span>
+                                <span class="model-score positive">+18.4%</span>
+                            </div>
+                            <div class="model-row">
+                                <span class="model-name">QuantumPulse</span>
+                                <span class="model-score positive">+14.2%</span>
+                            </div>
+                            <div class="model-row">
+                                <span class="model-name">NeuralEdge</span>
+                                <span class="model-score positive">+11.7%</span>
+                            </div>
+                            <div class="model-row">
+                                <span class="model-name">DeepSignal</span>
+                                <span class="model-score negative">-2.1%</span>
+                            </div>
+                        </div>
+                        <div class="preview-card small">
+                            <div class="preview-card-title">Demo Score</div>
+                            <div class="big-score">92.5%</div>
+                            <div class="score-change positive">+4.2% this week</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Everything You Need to Master AI Trading</h2>
+                <p>One powerful platform. Multiple AI models. Zero financial risk.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Compare Top AI Models</h3>
+                    <p>Sample scores that show how model comparison will work.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Paper Trading Platform</h3>
+                    <p>Practice with simulated prices without risking a single rupee. Build confidence and skills before using real capital.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Smart Risk Controls</h3>
+                    <p>Protect your strategy with intelligent risk management tools, position sizing guidance, and drawdown alerts (coming soon).</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Learn & Improve with Analytics</h3>
+                    <p>Performance analytics and trade history help you understand what works and why.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Global AI Community</h3>
+                    <p>Coming soon: connect with students, traders, and researchers worldwide. Share insights and grow together.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Multiple Models. One Platform.</h3>
+                    <p>Stop switching between tools. Compare, paper trade, and analyze everything in one clean interface.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>How AIPEX Works</h2>
+                <p>From curiosity to competence in three simple steps</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3>Explore AI Models</h3>
+                    <p>Browse sample rankings of fictional models.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3>Paper Trade Strategies</h3>
+                    <p>Select a model or build your own strategy. Execute paper trades with simulated prices and zero financial risk.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3>Analyze & Improve</h3>
+                    <p>Review detailed analytics, learn from every trade, and continuously improve your decision-making skills.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Models Section -->
+    <section id="models" class="models">
+        <div class="container">
+            <div class="section-header">
+                <h2>Featured AI Models</h2>
+                <p>Fictional models with sample figures.</p>
+            </div>
+            <div class="models-table-wrapper">
+                <table class="models-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Model</th>
+                            <th>1M Return</th>
+                            <th>3M Return</th>
+                            <th>Win Rate</th>
+                            <th>Max Drawdown</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><strong>AlphaTrend AI</strong></td>
+                            <td class="positive">+8.4%</td>
+                            <td class="positive">+18.4%</td>
+                            <td>67%</td>
+                            <td>-6.2%</td>
+                            <td><span class="risk medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><strong>QuantumPulse</strong></td>
+                            <td class="positive">+6.1%</td>
+                            <td class="positive">+14.2%</td>
+                            <td>62%</td>
+                            <td>-8.7%</td>
+                            <td><span class="risk medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><strong>NeuralEdge</strong></td>
+                            <td class="positive">+5.3%</td>
+                            <td class="positive">+11.7%</td>
+                            <td>71%</td>
+                            <td>-4.1%</td>
+                            <td><span class="risk low">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><strong>DeepSignal</strong></td>
+                            <td class="negative">-1.2%</td>
+                            <td class="negative">-2.1%</td>
+                            <td>48%</td>
+                            <td>-12.4%</td>
+                            <td><span class="risk high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td><strong>MomentumForge</strong></td>
+                            <td class="positive">+4.8%</td>
+                            <td class="positive">+9.6%</td>
+                            <td>59%</td>
+                            <td>-7.3%</td>
+                            <td><span class="risk medium">Medium</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-note">* Performance data is simulated for demonstration. Real platform will show live/verified results.</p>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Build Smarter Trading Skills?</h2>
+            <p>Join AIPEX today. Compare AI models. Paper trade freely. Improve with every decision.</p>
+            <a href="dashboard.html" class="btn btn-primary btn-large">Launch AIPEX Now — It's Free</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <div class="logo">
+                    <span class="logo-icon">⚡</span>
+                    <span class="logo-text">AIPEX</span>
+                </div>
+                <p>AI Intelligence Performance Exchange</p>
+                <p class="tagline">Build Skills. Gain Insights. Shape the Future.</p>
+            </div>
+            <div class="footer-info">
+                <p><strong>Founder:</strong> Noor Zaman</p>
+                <p>Independent Researcher</p>
+                <p>Chenab Nagar, Pakistan</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>© 2026 AIPEX. All rights reserved. This is a demonstration platform.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>// AIPEX Landing Page Scripts
+document.addEventListener('DOMContentLoaded', () => {
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // Navbar background on scroll
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.style.background = 'rgba(10, 14, 23, 0.95)';
+        } else {
+            navbar.style.background = 'rgba(10, 14, 23, 0.85)';
+        }
+    });
+});
+</script>
+</body>
+</html>
